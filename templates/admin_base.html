@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Admin — PlantDoc AI{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}"/>
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<div class="admin-wrapper">
+
+  <!-- ── Sidebar ── -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <i class="bi bi-shield-lock-fill"></i>
+      </div>
+      <div>
+        <p class="sidebar-brand-name">PlantDoc AI</p>
+        <p class="sidebar-brand-sub">Admin Panel</p>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <p class="nav-section-label">Main</p>
+      <a href="{{ url_for('admin_dashboard') }}"
+         class="nav-item {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+        <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+      </a>
+
+      <p class="nav-section-label">Management</p>
+      <a href="{{ url_for('admin_farmers') }}"
+         class="nav-item {% if request.endpoint == 'admin_farmers' %}active{% endif %}">
+        <i class="bi bi-people-fill"></i><span>Manage Farmers</span>
+      </a>
+      <a href="{{ url_for('admin_records') }}"
+         class="nav-item {% if request.endpoint == 'admin_records' %}active{% endif %}">
+        <i class="bi bi-camera-fill"></i><span>Detection Records</span>
+      </a>
+
+      <p class="nav-section-label">Analytics</p>
+      <a href="{{ url_for('admin_statistics') }}"
+         class="nav-item {% if request.endpoint == 'admin_statistics' %}active{% endif %}">
+        <i class="bi bi-bar-chart-fill"></i><span>Disease Statistics</span>
+      </a>
+
+      <p class="nav-section-label">Configuration</p>
+      <a href="{{ url_for('admin_disease_info') }}"
+         class="nav-item {% if request.endpoint == 'admin_disease_info' %}active{% endif %}">
+        <i class="bi bi-database-fill"></i><span>Disease Information</span>
+      </a>
+      <a href="{{ url_for('admin_profile') }}"
+         class="nav-item {% if request.endpoint == 'admin_profile' %}active{% endif %}">
+        <i class="bi bi-person-circle"></i><span>Admin Profile</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user-info">
+        <div class="sidebar-avatar">
+          <i class="bi bi-person-fill"></i>
+        </div>
+        <div class="sidebar-user-text">
+          <p class="user-name">{{ session.full_name }}</p>
+          <p class="user-email">{{ session.email }}</p>
+        </div>
+      </div>
+      <a href="{{ url_for('admin_logout') }}" class="logout-btn">
+        <i class="bi bi-box-arrow-left"></i><span>Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="admin-main">
+
+    <!-- Top navbar -->
+    <header class="admin-topbar">
+      <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="bi bi-list"></i>
+      </button>
+      <div class="topbar-right">
+        <span class="topbar-badge">
+          <i class="bi bi-shield-check me-1"></i>Administrator
+        </span>
+      </div>
+    </header>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="px-4 pt-3">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show py-2">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Page content -->
+    <div class="admin-content">
+      {% block content %}{% endblock %}
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById('sidebarToggle').addEventListener('click', function() {
+    document.getElementById('adminSidebar').classList.toggle('collapsed');
+  });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — PlantDoc AI{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+
+  <!-- Sidebar -->
+  <aside class="sidebar sidebar-admin">
+    <div class="sidebar-brand">
+      <i class="bi bi-flower2"></i>
+      <span>PlantDoc AI</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('admin_dashboard') }}"
+         class="sidebar-link {% if request.endpoint == 'admin_home' %}active{% endif %}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a href="{{ url_for('admin_farmers') }}"
+         class="sidebar-link {% if request.endpoint == 'admin_users' %}active{% endif %}">
+        <i class="bi bi-people-fill"></i> Manage Users
+      </a>
+      <a href="{{ url_for('admin_predictions') }}"
+         class="sidebar-link {% if request.endpoint == 'admin_predictions' %}active{% endif %}">
+        <i class="bi bi-clock-history"></i> All Predictions
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar admin-avatar">
+          <i class="bi bi-shield-lock-fill"></i>
+        </div>
+        <div>
+          <p class="sidebar-name">{{ session.full_name }}</p>
+          <p class="sidebar-role">Administrator</p>
+        </div>
+      </div>
+      <a href="{{ url_for('farmer_logout') }}" class="sidebar-logout">
+        <i class="bi bi-box-arrow-left me-1"></i>Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="dashboard-main">
+
+    <!-- Top bar -->
+    <div class="dash-topbar">
+      <div>
+        <h4 class="dash-title">Admin Dashboard</h4>
+        <p class="dash-subtitle">Welcome back, {{ session.full_name }}</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('admin_farmers') }}" class="btn btn-predict btn-sm">
+          <i class="bi bi-person-plus me-1"></i>Add User
+        </a>
+      </div>
+    </div>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show mx-4 mt-3" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="dash-content">
+
+      <!-- Stats cards -->
+      <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-xl-3">
+          <div class="stat-card stat-blue">
+            <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+            <div>
+              <p class="stat-label">Total Users</p>
+              <h3 class="stat-value">{{ stats.total_users }}</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="stat-card stat-green">
+            <div class="stat-icon"><i class="bi bi-person-fill"></i></div>
+            <div>
+              <p class="stat-label">Farmers</p>
+              <h3 class="stat-value">{{ stats.total_farmers }}</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="stat-card stat-orange">
+            <div class="stat-icon"><i class="bi bi-camera-fill"></i></div>
+            <div>
+              <p class="stat-label">Total Predictions</p>
+              <h3 class="stat-value">{{ stats.total_predictions }}</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="stat-card stat-purple">
+            <div class="stat-icon"><i class="bi bi-cpu-fill"></i></div>
+            <div>
+              <p class="stat-label">Model Accuracy</p>
+              <h3 class="stat-value">95.74%</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+
+        <!-- Top diseases -->
+        <div class="col-lg-6">
+          <div class="dash-card">
+            <h5 class="dash-card-title">
+              <i class="bi bi-bar-chart-fill me-2 text-danger"></i>Top Detected Diseases
+            </h5>
+            {% if stats.disease_stats %}
+              {% for d in stats.disease_stats %}
+              <div class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="small fw-semibold">{{ d.disease_name }}</span>
+                  <span class="small text-muted">{{ d.count }}</span>
+                </div>
+                <div class="progress" style="height:8px;">
+                  <div class="progress-bar bg-success"
+                       style="width: {{ (d.count / stats.total_predictions * 100)|round(0) if stats.total_predictions > 0 else 0 }}%">
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            {% else %}
+              <p class="text-muted small">No predictions yet.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Recent predictions -->
+        <div class="col-lg-6">
+          <div class="dash-card">
+            <h5 class="dash-card-title">
+              <i class="bi bi-clock-history me-2 text-primary"></i>Recent Predictions
+            </h5>
+            {% if recent_predictions %}
+              <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                  <thead>
+                    <tr>
+                      <th>Disease</th>
+                      <th>Confidence</th>
+                      <th>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for p in recent_predictions %}
+                    <tr>
+                      <td class="small">{{ p.disease_name[:25] }}{% if p.disease_name|length > 25 %}…{% endif %}</td>
+                      <td>
+                        <span class="badge {% if p.confidence >= 80 %}bg-success{% elif p.confidence >= 50 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                          {{ p.confidence|round(1) }}%
+                        </span>
+                      </td>
+                      <td class="small text-muted">{{ p.timestamp[11:16] }}</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <p class="text-muted small">No predictions yet.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- System info -->
+        <div class="col-12">
+          <div class="dash-card">
+            <h5 class="dash-card-title">
+              <i class="bi bi-info-circle me-2 text-info"></i>System Information
+            </h5>
+            <div class="row g-3">
+              {% set info_items = [
+                ('Model', 'MobileNetV2'),
+                ('Framework', 'TensorFlow 2.13 / Keras'),
+                ('Dataset', 'PlantVillage (54,305 images)'),
+                ('Disease Classes', '38 across 14 crops'),
+                ('Validation Accuracy', '95.74%'),
+                ('Backend', 'Flask 2.3 + SQLite'),
+              ] %}
+              {% for label, value in info_items %}
+              <div class="col-sm-6 col-md-4">
+                <div class="sys-info-item">
+                  <span class="sys-label">{{ label }}</span>
+                  <span class="sys-value">{{ value }}</span>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+
+

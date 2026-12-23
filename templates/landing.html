@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PlantDoc AI — AI-Based Plant Disease Detection System</title>
+  <meta name="description" content="PlantDoc AI uses MobileNetV2 deep learning to detect plant diseases from leaf images. Supporting 14 crops and 38 disease classes with 95.74% accuracy."/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}"/>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════ -->
+<nav class="lp-navbar" id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="#home" class="nav-logo">
+        <div class="nav-logo-icon"><i class="bi bi-flower2"></i></div>
+        PlantDoc AI
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#ai-model">AI Model</a></li>
+        <li><a href="#crops">Supported Crops</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#technologies">Technologies</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <div class="login-dropdown">
+          <a class="nav-login-btn" href="#">
+            <i class="bi bi-box-arrow-in-right"></i> Login <i class="bi bi-chevron-down" style="font-size:.7rem;"></i>
+          </a>
+          <div class="login-dropdown-menu">
+            <a href="{{ url_for('farmer_login') }}" class="login-dropdown-item">
+              <i class="bi bi-person-fill" style="color:#2e7d32;"></i>
+              Farmer Login
+            </a>
+            <a href="{{ url_for('admin_login') }}" class="login-dropdown-item">
+              <i class="bi bi-shield-lock-fill" style="color:#1a237e;"></i>
+              Admin Login
+            </a>
+          </div>
+        </div>
+        <a href="{{ url_for('farmer_register') }}" class="nav-register-btn">
+          <i class="bi bi-person-plus"></i> Register
+        </a>
+        <button class="nav-hamburger" id="hamburger"><i class="bi bi-list"></i></button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════
+     HERO
+════════════════════════════════════════ -->
+<section class="hero" id="home">
+  <div class="hero-bg-pattern"></div>
+  <div class="hero-grid-overlay"></div>
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-left fade-in-up">
+        <div class="hero-badge">
+          <span></span> AI-Powered Agriculture Technology
+        </div>
+        <h1 class="hero-title">
+          AI-Based <span class="highlight">Plant Disease</span><br/>Detection System
+        </h1>
+        <p class="hero-subtitle">Smart Farming Through Artificial Intelligence</p>
+        <p class="hero-desc">
+          PlantDoc AI uses deep learning to automatically detect and classify plant
+          diseases from leaf images — giving farmers instant diagnosis, confidence
+          scores and actionable treatment recommendations.
+        </p>
+        <div class="hero-actions">
+          <a href="{{ url_for('farmer_register') }}" class="btn-white">
+            <i class="bi bi-rocket-takeoff-fill"></i> Get Started Free
+          </a>
+          <a href="#how-it-works" class="btn-ghost-white">
+            <i class="bi bi-play-circle"></i> Learn More
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat-item">
+            <div class="hero-stat-value">14</div>
+            <div class="hero-stat-label">Crop Types</div>
+          </div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-value">38</div>
+            <div class="hero-stat-label">Disease Classes</div>
+          </div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-value">95.74%</div>
+            <div class="hero-stat-label">Accuracy</div>
+          </div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-value">54K+</div>
+            <div class="hero-stat-label">Training Images</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual fade-in-up delay-2">
+        <div class="hero-main-card">
+          <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&h=350&fit=crop" alt="Plant leaf analysis"/>
+          <div class="hero-card-label">
+            <div class="hero-card-dot"></div>
+            <span class="hero-card-text">AI Model Active — 38 Disease Classes Ready</span>
+          </div>
+        </div>
+        <div class="hero-float-card card-1">
+          <div class="hfc-icon green"><i class="bi bi-shield-check-fill"></i></div>
+          <div>
+            <p class="hfc-label">Model Accuracy</p>
+            <p class="hfc-value">95.74%</p>
+          </div>
+        </div>
+        <div class="hero-float-card card-2">
+          <div class="hfc-icon orange"><i class="bi bi-bug-fill"></i></div>
+          <div>
+            <p class="hfc-label">Diseases Detected</p>
+            <p class="hfc-value">38 Classes</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     STATS BAR
+════════════════════════════════════════ -->
+<section class="stats-section">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-number" data-target="14">14</div>
+        <div class="stat-unit">Supported Crops</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" data-target="38">38</div>
+        <div class="stat-unit">Disease Classes</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">54,305</div>
+        <div class="stat-unit">Training Images</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">95.74<span class="suffix">%</span></div>
+        <div class="stat-unit">Model Accuracy</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">MobileNetV2</div>
+        <div class="stat-unit">Deep Learning Architecture</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     ABOUT
+════════════════════════════════════════ -->
+<section class="section-pad" id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-img-stack">
+        <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&h=500&fit=crop"
+             alt="Agriculture field" class="about-img-main"/>
+        <div class="about-img-badge">
+          <div class="big">95.74%</div>
+          <div class="small">Validation Accuracy</div>
+        </div>
+      </div>
+      <div>
+        <span class="section-label">About the Project</span>
+        <h2 class="section-title" style="margin:.5rem 0 1rem;">Empowering Farmers with AI Technology</h2>
+        <p class="section-sub" style="margin-bottom:1.5rem;">
+          PlantDoc AI is an intelligent web-based application that automatically identifies plant
+          diseases from leaf images using deep learning. Built to make expert-level agricultural
+          diagnostics accessible to every farmer.
+        </p>
+        <div class="about-points">
+          <div class="about-point">
+            <div class="about-point-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <div>
+              <p class="about-point-title">The Problem</p>
+              <p class="about-point-desc">Plant diseases cause 20–40% of global crop losses annually. Traditional identification requires expert knowledge, is time-consuming, and is inaccessible to most farmers.</p>
+            </div>
+          </div>
+          <div class="about-point">
+            <div class="about-point-icon" style="background:#1565c0;"><i class="bi bi-lightbulb-fill"></i></div>
+            <div>
+              <p class="about-point-title">Our Solution</p>
+              <p class="about-point-desc">An AI-powered web app where farmers simply upload a leaf photo and receive instant disease diagnosis with treatment recommendations — no expert required.</p>
+            </div>
+          </div>
+          <div class="about-point">
+            <div class="about-point-icon" style="background:#e65100;"><i class="bi bi-graph-up-arrow"></i></div>
+            <div>
+              <p class="about-point-title">The Impact</p>
+              <p class="about-point-desc">Early detection reduces crop losses, saves treatment costs, and helps farmers make informed decisions — improving agricultural productivity and food security.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     AI MODEL
+════════════════════════════════════════ -->
+<section class="section-pad" id="ai-model" style="background:var(--gray-100);">
+  <div class="container">
+    <div class="text-center mx-auto" style="max-width:640px;margin-bottom:3rem;">
+      <span class="section-label">Our Trained AI Model</span>
+      <h2 class="section-title" style="margin:.5rem 0 1rem;">MobileNetV2 Deep Learning Architecture</h2>
+      <p class="section-sub mx-auto">Transfer learning on ImageNet weights, fine-tuned on 54,305 PlantVillage images across 38 disease classes.</p>
+    </div>
+    <div class="model-grid">
+      <div>
+        <h4 style="font-size:1rem;font-weight:700;margin-bottom:1rem;color:var(--gray-900);">Model Specifications</h4>
+        <div class="model-spec-list">
+          <div class="model-spec-item"><span class="model-spec-label">Architecture</span><span class="model-spec-value">MobileNetV2 + Custom Head</span></div>
+          <div class="model-spec-item"><span class="model-spec-label">Framework</span><span class="model-spec-value">TensorFlow 2.13 / Keras</span></div>
+          <div class="model-spec-item"><span class="model-spec-label">Language</span><span class="model-spec-value">Python 3.11</span></div>
+          <div class="model-spec-item"><span class="model-spec-label">Input Size</span><span class="model-spec-value">224 × 224 × 3 (RGB)</span></div>
+          <div class="model-spec-item"><span class="model-spec-label">Output Classes</span><span class="model-spec-value">38 Disease Classes</span></div>
+          <div class="model-spec-item"><span class="model-spec-label">Total Parameters</span><span class="model-spec-value">2,600,806 (9.92 MB)</span></div>
+          <div class="model-spec-item"><span class="model-spec-label">Trainable Params</span><span class="model-spec-value">340,262 (1.30 MB)</span></div>
+          <div class="model-spec-item"><span class="model-spec-label">Base Weights</span><span class="model-spec-value">Pre-trained on ImageNet</span></div>
+          <div class="model-spec-item"><span class="model-spec-label">Optimizer</span><span class="model-spec-value">Adam (lr: 1e-3 → 1e-5)</span></div>
+          <div class="model-spec-item"><span class="model-spec-label">Loss Function</span><span class="model-spec-value">Categorical Cross-Entropy</span></div>
+          <div class="model-spec-item"><span class="model-spec-label">Dataset</span><span class="model-spec-value">PlantVillage (54,305 images)</span></div>
+          <div class="model-spec-item"><span class="model-spec-label">Validation Split</span><span class="model-spec-value">80% Train / 20% Validation</span></div>
+          <div class="model-spec-item"><span class="model-spec-label">Validation Accuracy</span><span class="model-spec-value" style="color:var(--green-700);">95.74%</span></div>
+          <div class="model-spec-item"><span class="model-spec-label">Validation Loss</span><span class="model-spec-value">0.1316</span></div>
+          <div class="model-spec-item"><span class="model-spec-label">Model Format</span><span class="model-spec-value">HDF5 (.h5)</span></div>
+        </div>
+
+        <h4 style="font-size:1rem;font-weight:700;margin:1.5rem 0 .75rem;color:var(--gray-900);">Data Augmentation Applied</h4>
+        <div class="augmentation-tags">
+          <span class="aug-tag">Rotation ±30°</span>
+          <span class="aug-tag">Width Shift ±20%</span>
+          <span class="aug-tag">Height Shift ±20%</span>
+          <span class="aug-tag">Shear 20%</span>
+          <span class="aug-tag">Zoom 20%</span>
+          <span class="aug-tag">Horizontal Flip</span>
+          <span class="aug-tag">Brightness 80–120%</span>
+          <span class="aug-tag">Rescale 1/255</span>
+          <span class="aug-tag">Class Weights</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="accuracy-ring">
+          <div>
+            <p style="font-size:.82rem;font-weight:700;color:var(--gray-700);text-align:center;margin-bottom:1rem;">Validation Accuracy</p>
+            <div class="ring-chart">
+              <svg viewBox="0 0 180 180" width="180" height="180">
+                <circle class="ring-bg" cx="90" cy="90" r="80"/>
+                <circle class="ring-val" cx="90" cy="90" r="80" id="accuracyRing"/>
+              </svg>
+              <div class="ring-label">
+                <span class="ring-pct">95.74%</span>
+                <span class="ring-text">Accuracy</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h4 style="font-size:.9rem;font-weight:700;margin:1.5rem 0 .75rem;color:var(--gray-900);">Model Architecture Layers</h4>
+        <div class="model-arch-box">
+          <div class="arch-layer base">
+            <div class="arch-dot" style="background:#4caf50;"></div>
+            <span class="arch-name">MobileNetV2 Base</span>
+            <span class="arch-shape">(None, 7, 7, 1280)</span>
+          </div>
+          <div class="arch-layer pool">
+            <div class="arch-dot" style="background:#2196f3;"></div>
+            <span class="arch-name">GlobalAveragePooling2D</span>
+            <span class="arch-shape">(None, 1280)</span>
+          </div>
+          <div class="arch-layer bn">
+            <div class="arch-dot" style="background:#ff9800;"></div>
+            <span class="arch-name">BatchNormalization</span>
+            <span class="arch-shape">(None, 1280)</span>
+          </div>
+          <div class="arch-layer dense">
+            <div class="arch-dot" style="background:#9c27b0;"></div>
+            <span class="arch-name">Dense (256, ReLU)</span>
+            <span class="arch-shape">(None, 256)</span>
+          </div>
+          <div class="arch-layer dropout">
+            <div class="arch-dot" style="background:#f44336;"></div>
+            <span class="arch-name">Dropout (0.4)</span>
+            <span class="arch-shape">(None, 256)</span>
+          </div>
+          <div class="arch-layer output">
+            <div class="arch-dot" style="background:#00c853;"></div>
+            <span class="arch-name">Dense (38, Softmax)</span>
+            <span class="arch-shape">(None, 38)</span>
+          </div>
+        </div>
+
+        <div style="margin-top:1rem;padding:1rem;background:var(--green-50);border-radius:10px;border:1px solid var(--green-200);">
+          <p style="font-size:.78rem;font-weight:700;color:var(--green-700);margin-bottom:.5rem;"><i class="bi bi-info-circle me-1"></i>Two-Phase Training</p>
+          <p style="font-size:.75rem;color:var(--gray-600);margin:0;line-height:1.6;">
+            <strong>Phase 1 — Transfer Learning:</strong> MobileNetV2 base frozen, only custom head trained for 10 epochs.<br/>
+            <strong>Phase 2 — Fine-tuning:</strong> Last 30 layers unfrozen, trained for 5 more epochs at lr=1e-5.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     TRAINING WORKFLOW
+════════════════════════════════════════ -->
+<section class="section-pad">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:1rem;">
+      <span class="section-label">Model Training Process</span>
+      <h2 class="section-title" style="margin:.5rem 0 1rem;">How the Model Was Trained</h2>
+      <p class="section-sub mx-auto text-center">A systematic two-phase training pipeline using the PlantVillage dataset and transfer learning on MobileNetV2.</p>
+    </div>
+    <div class="workflow-steps">
+      <div class="workflow-step">
+        <div class="ws-num">1</div>
+        <div class="ws-icon"><i class="bi bi-collection-fill"></i></div>
+        <p class="ws-title">Dataset Collection</p>
+        <p class="ws-desc">PlantVillage dataset — 54,305 labelled leaf images across 38 disease classes and 14 crop types, organised in per-class subdirectories.</p>
+      </div>
+      <div class="workflow-step">
+        <div class="ws-num">2</div>
+        <div class="ws-icon"><i class="bi bi-image-fill"></i></div>
+        <p class="ws-title">Image Preprocessing</p>
+        <p class="ws-desc">Images resized to 224×224, normalised to [0,1]. Augmentation: rotation, flipping, zoom, brightness, shear and class weights for imbalanced data.</p>
+      </div>
+      <div class="workflow-step">
+        <div class="ws-num">3</div>
+        <div class="ws-icon"><i class="bi bi-pie-chart-fill"></i></div>
+        <p class="ws-title">Dataset Splitting</p>
+        <p class="ws-desc">80/20 train-validation split using Keras ImageDataGenerator. 43,456 training images and 10,849 validation images.</p>
+      </div>
+      <div class="workflow-step">
+        <div class="ws-num">4</div>
+        <div class="ws-icon"><i class="bi bi-cpu-fill"></i></div>
+        <p class="ws-title">Phase 1 Training</p>
+        <p class="ws-desc">MobileNetV2 base frozen. Custom classification head trained for 10 epochs with Adam (lr=1e-3), EarlyStopping, and ModelCheckpoint.</p>
+      </div>
+      <div class="workflow-step">
+        <div class="ws-num">5</div>
+        <div class="ws-icon"><i class="bi bi-wrench-adjustable-circle-fill"></i></div>
+        <p class="ws-title">Phase 2 Fine-Tuning</p>
+        <p class="ws-desc">Last 30 layers of MobileNetV2 unfrozen. Fine-tuned for 5 more epochs at reduced lr=1e-5 with ReduceLROnPlateau callback.</p>
+      </div>
+      <div class="workflow-step">
+        <div class="ws-num">6</div>
+        <div class="ws-icon"><i class="bi bi-graph-up-arrow"></i></div>
+        <p class="ws-title">Validation &amp; Testing</p>
+        <p class="ws-desc">Model evaluated on 10,849 unseen validation images. Best checkpoint saved automatically based on highest val_accuracy.</p>
+      </div>
+      <div class="workflow-step">
+        <div class="ws-num">7</div>
+        <div class="ws-icon"><i class="bi bi-trophy-fill"></i></div>
+        <p class="ws-title">Performance Achieved</p>
+        <p class="ws-desc">Final validation accuracy: <strong>95.74%</strong>. Loss: 0.1316. Model saved as <code>plant_disease_model.h5</code> (9.92 MB).</p>
+      </div>
+      <div class="workflow-step">
+        <div class="ws-num">8</div>
+        <div class="ws-icon"><i class="bi bi-plug-fill"></i></div>
+        <p class="ws-title">Flask Integration</p>
+        <p class="ws-desc">Model loaded at Flask startup via <code>tf.keras.models.load_model()</code>. Inference runs on uploaded images through the prediction route.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     SUPPORTED CROPS
+════════════════════════════════════════ -->
+<section class="section-pad crops-section" id="crops">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:.5rem;">
+      <span class="section-label">Supported Crops</span>
+      <h2 class="section-title" style="margin:.5rem 0 .75rem;">14 Supported Crops — 38 Disease Classes</h2>
+      <p class="section-sub mx-auto text-center">All crops and disease classes are sourced directly from the trained model's class labels.</p>
+    </div>
+
+    <div class="crop-search-wrap">
+      <i class="bi bi-search"></i>
+      <input type="text" id="cropSearch" placeholder="Search crops…" oninput="filterCrops(this.value)"/>
+    </div>
+
+    <div class="crops-grid" id="cropsGrid">
+
+      {% set crops = [
+        {
+          'name': 'Apple', 'emoji': '🍎',
+          'desc': 'Common fruit tree susceptible to fungal and rust diseases.',
+          'diseases': ['Apple Scab', 'Black Rot', 'Cedar Apple Rust'],
+          'healthy': true
+        },
+        {
+          'name': 'Blueberry', 'emoji': '🫐',
+          'desc': 'Small berry shrub requiring careful soil pH management.',
+          'diseases': [],
+          'healthy': true
+        },
+        {
+          'name': 'Cherry', 'emoji': '🍒',
+          'desc': 'Stone fruit tree prone to powdery mildew in humid conditions.',
+          'diseases': ['Powdery Mildew'],
+          'healthy': true
+        },
+        {
+          'name': 'Corn', 'emoji': '🌽',
+          'desc': 'Major cereal crop affected by multiple fungal leaf diseases.',
+          'diseases': ['Gray Leaf Spot', 'Common Rust', 'Northern Leaf Blight'],
+          'healthy': true
+        },
+        {
+          'name': 'Grape', 'emoji': '🍇',
+          'desc': 'Fruit vine susceptible to rot, blight and wood diseases.',
+          'diseases': ['Black Rot', 'Esca (Black Measles)', 'Leaf Blight'],
+          'healthy': true
+        },
+        {
+          'name': 'Orange', 'emoji': '🍊',
+          'desc': 'Citrus tree affected by the devastating HLB greening disease.',
+          'diseases': ['Citrus Greening (HLB)'],
+          'healthy': false
+        },
+        {
+          'name': 'Peach', 'emoji': '🍑',
+          'desc': 'Stone fruit vulnerable to bacterial spotting on leaves and fruit.',
+          'diseases': ['Bacterial Spot'],
+          'healthy': true
+        },
+        {
+          'name': 'Bell Pepper', 'emoji': '🫑',
+          'desc': 'Vegetable crop commonly affected by bacterial leaf spot.',
+          'diseases': ['Bacterial Spot'],
+          'healthy': true
+        },
+        {
+          'name': 'Potato', 'emoji': '🥔',
+          'desc': 'Root vegetable highly susceptible to early and late blight.',
+          'diseases': ['Early Blight', 'Late Blight'],
+          'healthy': true
+        },
+        {
+          'name': 'Raspberry', 'emoji': '🫐',
+          'desc': 'Berry cane that requires good airflow to stay disease-free.',
+          'diseases': [],
+          'healthy': true
+        },
+        {
+          'name': 'Soybean', 'emoji': '🫘',
+          'desc': 'Legume crop important for protein with healthy classification support.',
+          'diseases': [],
+          'healthy': true
+        },
+        {
+          'name': 'Squash', 'emoji': '🎃',
+          'desc': 'Vine vegetable prone to powdery mildew in dry warm conditions.',
+          'diseases': ['Powdery Mildew'],
+          'healthy': false
+        },
+        {
+          'name': 'Strawberry', 'emoji': '🍓',
+          'desc': 'Ground fruit susceptible to leaf scorch in wet conditions.',
+          'diseases': ['Leaf Scorch'],
+          'healthy': true
+        },
+        {
+          'name': 'Tomato', 'emoji': '🍅',
+          'desc': 'Most supported crop — 10 disease classes including viral and fungal.',
+          'diseases': ['Bacterial Spot', 'Early Blight', 'Late Blight', 'Leaf Mold', 'Septoria Leaf Spot', 'Spider Mites', 'Target Spot', 'Yellow Leaf Curl Virus', 'Mosaic Virus'],
+          'healthy': true
+        }
+      ] %}
+
+      {% for crop in crops %}
+      <div class="crop-card" data-name="{{ crop.name.lower() }}"
+           onclick="showCropModal('{{ crop.name }}','{{ crop.emoji }}','{{ crop.desc }}',{{ crop.diseases | tojson }},{{ 'true' if crop.healthy else 'false' }})">
+        <div class="crop-card-img">{{ crop.emoji }}</div>
+        <div class="crop-card-body">
+          <p class="crop-card-name">{{ crop.name }}</p>
+          <p class="crop-card-desc">{{ crop.desc }}</p>
+          <div class="crop-disease-tags">
+            {% for d in crop.diseases[:2] %}
+              <span class="crop-disease-tag">{{ d }}</span>
+            {% endfor %}
+            {% if crop.diseases|length > 2 %}
+              <span class="crop-disease-tag">+{{ crop.diseases|length - 2 }} more</span>
+            {% endif %}
+            {% if crop.healthy %}
+              <span class="crop-disease-tag healthy">✓ Healthy</span>
+            {% endif %}
+          </div>
+          <div class="crop-view-btn">View Details</div>
+        </div>
+      </div>
+      {% endfor %}
+
+    </div>
+  </div>
+</section>
+
+<!-- Crop Modal -->
+<div class="crop-modal-overlay" id="cropModal" onclick="closeCropModal(event)">
+  <div class="crop-modal">
+    <div class="crop-modal-header">
+      <h5 class="crop-modal-title" id="modalTitle">Crop Details</h5>
+      <button class="crop-modal-close" onclick="document.getElementById('cropModal').classList.remove('active')">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <div class="crop-modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     HOW IT WORKS
+════════════════════════════════════════ -->
+<section class="section-pad" id="how-it-works">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:3rem;">
+      <span class="section-label">How the AI Model Works</span>
+      <h2 class="section-title" style="margin:.5rem 0 1rem;">From Leaf Photo to Disease Diagnosis</h2>
+      <p class="section-sub mx-auto text-center">The complete prediction pipeline — from image upload to treatment recommendations.</p>
+    </div>
+    <div class="how-steps">
+      <div class="how-step-card fade-in-up delay-1">
+        <div class="how-step-num">1</div>
+        <div class="how-step-icon"><i class="bi bi-cloud-upload-fill"></i></div>
+        <p class="how-step-title">Upload Leaf Image</p>
+        <p class="how-step-desc">Farmer logs in and uploads a clear close-up photo of the affected plant leaf. Supported formats: JPG, PNG, WEBP. Max 10 MB.</p>
+      </div>
+      <div class="how-step-card fade-in-up delay-2">
+        <div class="how-step-num">2</div>
+        <div class="how-step-icon"><i class="bi bi-gear-wide-connected"></i></div>
+        <p class="how-step-title">Image Preprocessing</p>
+        <p class="how-step-desc">The system auto-crops to the green leaf region, enhances contrast and sharpness, then resizes the image to 224×224 pixels required by the model.</p>
+      </div>
+      <div class="how-step-card fade-in-up delay-3">
+        <div class="how-step-num">3</div>
+        <div class="how-step-icon"><i class="bi bi-cpu-fill"></i></div>
+        <p class="how-step-title">AI Model Analysis</p>
+        <p class="how-step-desc">The preprocessed image passes through MobileNetV2. The model extracts deep features and produces probability scores across all 38 disease classes.</p>
+      </div>
+      <div class="how-step-card fade-in-up delay-1">
+        <div class="how-step-num">4</div>
+        <div class="how-step-icon"><i class="bi bi-clipboard2-data-fill"></i></div>
+        <p class="how-step-title">Disease Classification</p>
+        <p class="how-step-desc">The class with the highest probability is selected as the prediction. If confidence is below 40%, the image is flagged as "Not Recognised".</p>
+      </div>
+      <div class="how-step-card fade-in-up delay-2">
+        <div class="how-step-num">5</div>
+        <div class="how-step-icon"><i class="bi bi-bar-chart-fill"></i></div>
+        <p class="how-step-title">Confidence Score</p>
+        <p class="how-step-desc">The prediction confidence (0–100%) is displayed with a colour-coded progress bar: green ≥80%, yellow 50–80%, red &lt;50%.</p>
+      </div>
+      <div class="how-step-card fade-in-up delay-3">
+        <div class="how-step-num">6</div>
+        <div class="how-step-icon"><i class="bi bi-shield-check-fill"></i></div>
+        <p class="how-step-title">Treatment &amp; Prevention</p>
+        <p class="how-step-desc">The system retrieves disease description, prevention tips, and treatment recommendations from the disease information database for the farmer.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     FEATURES
+════════════════════════════════════════ -->
+<section class="section-pad" id="features" style="background:var(--gray-100);">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:2rem;">
+      <span class="section-label">Project Features</span>
+      <h2 class="section-title" style="margin:.5rem 0 1rem;">Everything You Need in One Platform</h2>
+      <p class="section-sub mx-auto text-center">All features are fully implemented and working in the current version.</p>
+    </div>
+    <div class="features-grid">
+
+      {% set features = [
+        ('bi-camera-fill','#e0f2fe','#0369a1','AI Disease Detection','Upload any supported plant leaf photo and get instant AI-powered disease diagnosis.'),
+        ('bi-graph-up','#f0fdf4','#15803d','Confidence Scoring','Every prediction includes a confidence percentage with colour-coded reliability indicator.'),
+        ('bi-shield-check-fill','#f0fdf4','#15803d','Treatment Recommendations','Detailed prevention tips and treatment recommendations for every detected disease.'),
+        ('bi-clock-history','#fff7ed','#c2410c','Prediction History','Farmers can view all their past disease detections with images, timestamps and results.'),
+        ('bi-robot','#faf5ff','#7c3aed','AI Chat Assistant','Built-in AI assistant powered by Groq LLaMA for plant disease questions and farming advice.'),
+        ('bi-person-plus-fill','#e0f2fe','#0369a1','Farmer Registration','Simple farmer registration with username and password. Accounts stored in MongoDB.'),
+        ('bi-speedometer2','#fff7ed','#c2410c','Farmer Dashboard','Personal dashboard showing prediction stats, detection history and quick access to detection.'),
+        ('bi-shield-lock-fill','#faf5ff','#7c3aed','Admin Dashboard','Complete admin panel with farmer management, disease records, statistics and disease info CRUD.'),
+        ('bi-people-fill','#f0fdf4','#15803d','Farmer Management','Admin can view, search, enable, disable and delete farmer accounts with confirmation.'),
+        ('bi-bar-chart-fill','#fff7ed','#c2410c','Disease Statistics','Charts showing most detected diseases, plant-wise breakdown and 7-day detection trends.'),
+        ('bi-database-fill','#e0f2fe','#0369a1','Disease Info Management','Admin can add, edit and delete disease descriptions and treatment recommendations.'),
+        ('bi-lock-fill','#faf5ff','#7c3aed','Secure Authentication','Role-based access control separating farmer and admin routes with session management.')
+      ] %}
+
+      {% for icon, bg, color, title, desc in features %}
+      <div class="feature-card">
+        <div class="feature-icon-wrap" style="background:{{ bg }}; color:{{ color }};">
+          <i class="bi {{ icon }}"></i>
+        </div>
+        <p class="feature-title">{{ title }}</p>
+        <p class="feature-desc">{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     AI ASSISTANT
+════════════════════════════════════════ -->
+<section class="section-pad ai-section" id="ai-assistant">
+  <div class="container">
+    <div class="ai-inner">
+      <div>
+        <span class="section-label" style="color:rgba(255,255,255,.5);">AI Assistant</span>
+        <h2 class="section-title" style="color:#fff;margin:.5rem 0 1rem;">Your Personal Plant Disease Expert</h2>
+        <p style="color:rgba(255,255,255,.7);font-size:.95rem;line-height:1.8;margin-bottom:1.75rem;">
+          PlantDoc AI includes a built-in conversational AI assistant powered by
+          <strong style="color:var(--accent);">Groq LLaMA</strong> — available to every logged-in farmer
+          as a floating chat widget on all pages.
+        </p>
+        <div class="ai-features">
+          <div class="ai-feature-row">
+            <div class="ai-feature-icon"><i class="bi bi-bug-fill"></i></div>
+            <div>
+              <p class="ai-feature-title">Disease Identification Help</p>
+              <p class="ai-feature-desc">Ask about symptoms, causes and identification of any plant disease.</p>
+            </div>
+          </div>
+          <div class="ai-feature-row">
+            <div class="ai-feature-icon"><i class="bi bi-shield-check-fill"></i></div>
+            <div>
+              <p class="ai-feature-title">Treatment &amp; Prevention Advice</p>
+              <p class="ai-feature-desc">Get specific fungicide, pesticide and cultural practice recommendations.</p>
+            </div>
+          </div>
+          <div class="ai-feature-row">
+            <div class="ai-feature-icon"><i class="bi bi-flower2"></i></div>
+            <div>
+              <p class="ai-feature-title">Crop Care Guidance</p>
+              <p class="ai-feature-desc">Ask about fertilizers, irrigation, soil health and seasonal crop management.</p>
+            </div>
+          </div>
+          <div class="ai-feature-row">
+            <div class="ai-feature-icon"><i class="bi bi-chat-dots-fill"></i></div>
+            <div>
+              <p class="ai-feature-title">General Agriculture Questions</p>
+              <p class="ai-feature-desc">Any farming-related question — the assistant responds in simple, practical language.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-chat-demo">
+        <div class="ai-chat-header">
+          <div class="ai-chat-avatar"><i class="bi bi-robot"></i></div>
+          <div>
+            <p class="ai-chat-name">PlantDoc AI Assistant</p>
+            <p class="ai-chat-status">Online — Powered by Groq LLaMA</p>
+          </div>
+        </div>
+        <div class="chat-bubble-row">
+          <div class="chat-bubble bot">👋 Hi! I'm your PlantDoc AI Assistant. Ask me anything about plant diseases, crop care or farming!</div>
+        </div>
+        <div class="chat-bubble-row user">
+          <div class="chat-bubble user">My tomato leaves have brown spots. What could it be?</div>
+        </div>
+        <div class="chat-bubble-row">
+          <div class="chat-bubble bot">Brown spots on tomato leaves are commonly caused by <strong>Early Blight</strong> (Alternaria solani) or <strong>Septoria Leaf Spot</strong>. Upload a photo using the Detect button for an accurate AI diagnosis! 🍅</div>
+        </div>
+        <div class="chat-bubble-row user">
+          <div class="chat-bubble user">How do I prevent late blight?</div>
+        </div>
+        <div class="chat-bubble-row">
+          <div class="chat-bubble bot">Apply metalaxyl-based fungicides preventively, avoid overhead irrigation, and destroy volunteer plants nearby. Monitor weather for cool, wet conditions which favour blight spread. ✅</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     TECHNOLOGIES
+════════════════════════════════════════ -->
+<section class="section-pad" id="technologies">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:2rem;">
+      <span class="section-label">Technologies Used</span>
+      <h2 class="section-title" style="margin:.5rem 0 1rem;">Built with Modern Technology Stack</h2>
+      <p class="section-sub mx-auto text-center">Every technology listed is actually used in the project — verified from source code and dependencies.</p>
+    </div>
+    <div class="tech-grid">
+
+      {% set techs = [
+        ('🐍','#fef9c4','Python 3.11','Core programming language for backend, model training and all business logic.'),
+        ('⚗️','#fff3e0','Flask 2.3','Lightweight Python web framework powering all routes, templates and API endpoints.'),
+        ('🧠','#e8eaf6','TensorFlow 2.13','Deep learning framework used to build, train and serve the MobileNetV2 model.'),
+        ('📐','#f3e5f5','Keras','High-level neural network API (part of TensorFlow) used for model layers and callbacks.'),
+        ('📦','#e0f2fe','MobileNetV2','Pre-trained CNN architecture from ImageNet, fine-tuned on PlantVillage dataset.'),
+        ('🗄️','#e8f5e9','MongoDB','NoSQL database storing farmers, admins, predictions and disease information.'),
+        ('🖼️','#fff3e0','Pillow','Python image processing library used for preprocessing uploaded leaf images.'),
+        ('🔢','#e8eaf6','NumPy','Numerical computing library for image array manipulation during inference.'),
+        ('🌐','#e0f2fe','HTML5 / CSS3','Frontend structure and styling for all templates with responsive design.'),
+        ('⚡','#fff9c4','JavaScript','Client-side interactions — drag-drop upload, chat widget, crop search, animations.'),
+        ('🎨','#f3e5f5','Bootstrap 5','CSS framework providing responsive grid, components and utility classes.'),
+        ('🤖','#e8f5e9','Groq LLaMA','AI assistant backend — LLaMA model via Groq API for farmer chat support.'),
+        ('🔐','#fce4ec','Werkzeug','WSGI utility library handling secure file uploads and password utilities.'),
+        ('🍃','#e8f5e9','PyMongo','Python driver for MongoDB — connecting Flask application to the database.'),
+        ('📊','#e8eaf6','Chart.js','JavaScript charting library for admin statistics charts and graphs.'),
+        ('📋','#fff3e0','PlantVillage','Open benchmark dataset — 54,305 labelled plant disease leaf images used for training.')
+      ] %}
+
+      {% for emoji, bg, name, desc in techs %}
+      <div class="tech-card">
+        <div class="tech-logo" style="background:{{ bg }};">{{ emoji }}</div>
+        <p class="tech-name">{{ name }}</p>
+        <p class="tech-desc">{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     SYSTEM ARCHITECTURE
+════════════════════════════════════════ -->
+<section class="section-pad arch-section" id="architecture">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:2rem;">
+      <span class="section-label">System Architecture</span>
+      <h2 class="section-title" style="margin:.5rem 0 1rem;">How the System is Connected</h2>
+      <p class="section-sub mx-auto text-center">End-to-end architecture of PlantDoc AI — from user interface to AI model and database.</p>
+    </div>
+
+    <div class="arch-diagram">
+      <!-- Row 1 — Users -->
+      <div class="arch-row arch-row-users">
+        <div class="arch-box farmer"><i class="bi bi-person-fill"></i><div class="arch-box-label">Farmer</div><div class="arch-box-sub">Login / Register<br/>Upload Leaf / View History</div></div>
+        <div class="arch-box admin"><i class="bi bi-shield-lock-fill"></i><div class="arch-box-label">Admin</div><div class="arch-box-sub">Manage Farmers<br/>View Records / Statistics</div></div>
+      </div>
+      <div class="arch-arrow">↓</div>
+
+      <!-- Row 2 — Frontend -->
+      <div class="arch-row" style="grid-template-columns:1fr;">
+        <div class="arch-box frontend"><i class="bi bi-window-fullscreen"></i><div class="arch-box-label">Web Interface (HTML / CSS / JavaScript)</div><div class="arch-box-sub">Farmer Dashboard · Admin Panel · Landing Page · Jinja2 Templates · Bootstrap 5</div></div>
+      </div>
+      <div class="arch-arrow">↓</div>
+
+      <!-- Row 3 — Backend -->
+      <div class="arch-row" style="grid-template-columns:1fr;">
+        <div class="arch-box backend"><i class="bi bi-server"></i><div class="arch-box-label">Flask Backend (Python 3.11)</div><div class="arch-box-sub">Routes · Authentication · Image Preprocessing · Model Inference · API Endpoints</div></div>
+      </div>
+      <div class="arch-arrow-row">
+        <div class="arch-arrow">↓</div>
+        <div class="arch-arrow">↓</div>
+        <div class="arch-arrow">↓</div>
+      </div>
+
+      <!-- Row 4 — Services -->
+      <div class="arch-row arch-row-mid">
+        <div class="arch-box auth"><i class="bi bi-lock-fill"></i><div class="arch-box-label">Auth System</div><div class="arch-box-sub">SHA-256 Hashing<br/>Session Management<br/>Role-Based Access</div></div>
+        <div class="arch-box model"><i class="bi bi-cpu-fill"></i><div class="arch-box-label">MobileNetV2 Model</div><div class="arch-box-sub">plant_disease_model.h5<br/>38 Classes · 95.74% Accuracy<br/>TensorFlow / Keras</div></div>
+        <div class="arch-box ai"><i class="bi bi-robot"></i><div class="arch-box-label">Groq AI Assistant</div><div class="arch-box-sub">LLaMA via Groq API<br/>Plant Disease Chat<br/>Farming Advice</div></div>
+      </div>
+      <div class="arch-arrow">↓</div>
+
+      <!-- Row 5 — Database -->
+      <div class="arch-row" style="grid-template-columns:1fr;">
+        <div class="arch-box mongo"><i class="bi bi-database-fill"></i><div class="arch-box-label">MongoDB Database (plantdoc)</div><div class="arch-box-sub">admins · farmers · predictions · disease_info</div></div>
+      </div>
+      <div class="arch-arrow">↓</div>
+
+      <!-- Row 6 — Output -->
+      <div class="arch-row" style="grid-template-columns:1fr;">
+        <div class="arch-box output"><i class="bi bi-clipboard2-check-fill"></i><div class="arch-box-label">Prediction Result</div><div class="arch-box-sub">Disease Name · Confidence Score · Description · Prevention Tips · Treatment Recommendations</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     BENEFITS
+════════════════════════════════════════ -->
+<section class="section-pad" id="benefits">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:2rem;">
+      <span class="section-label">Benefits</span>
+      <h2 class="section-title" style="margin:.5rem 0 1rem;">Why PlantDoc AI Matters</h2>
+      <p class="section-sub mx-auto text-center">Real-world benefits for farmers, agricultural officers and researchers.</p>
+    </div>
+    <div class="benefits-grid">
+      <div class="benefit-card">
+        <i class="bi bi-lightning-charge-fill benefit-icon"></i>
+        <p class="benefit-title">Early Disease Detection</p>
+        <p class="benefit-desc">Identify diseases before they spread, reducing crop damage by up to 40% through timely intervention.</p>
+      </div>
+      <div class="benefit-card">
+        <i class="bi bi-currency-dollar benefit-icon"></i>
+        <p class="benefit-title">Reduced Crop Losses</p>
+        <p class="benefit-desc">Early detection means less pesticide use, lower treatment costs, and significantly reduced yield losses.</p>
+      </div>
+      <div class="benefit-card">
+        <i class="bi bi-clock-fill benefit-icon"></i>
+        <p class="benefit-title">Instant Results</p>
+        <p class="benefit-desc">Get a disease diagnosis in seconds instead of waiting days for a laboratory test or expert visit.</p>
+      </div>
+      <div class="benefit-card">
+        <i class="bi bi-phone-fill benefit-icon"></i>
+        <p class="benefit-title">Easy to Use</p>
+        <p class="benefit-desc">Simple interface designed for farmers — take a photo, upload, get results. No technical knowledge required.</p>
+      </div>
+      <div class="benefit-card">
+        <i class="bi bi-globe benefit-icon"></i>
+        <p class="benefit-title">Accessible Anywhere</p>
+        <p class="benefit-desc">Web-based application accessible from any device — mobile, tablet or desktop — with an internet connection.</p>
+      </div>
+      <div class="benefit-card">
+        <i class="bi bi-layers-fill benefit-icon"></i>
+        <p class="benefit-title">Multi-Crop Support</p>
+        <p class="benefit-desc">Supports 14 crop types and 38 disease classifications — covering the most common agricultural crops.</p>
+      </div>
+      <div class="benefit-card">
+        <i class="bi bi-book-fill benefit-icon"></i>
+        <p class="benefit-title">Agricultural Knowledge</p>
+        <p class="benefit-desc">Every prediction includes detailed disease information, prevention methods and treatment recommendations.</p>
+      </div>
+      <div class="benefit-card">
+        <i class="bi bi-shield-check-fill benefit-icon"></i>
+        <p class="benefit-title">AI-Powered Accuracy</p>
+        <p class="benefit-desc">MobileNetV2 deep learning model trained on 54,305 images achieves 95.74% validation accuracy.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     CTA
+════════════════════════════════════════ -->
+<section class="cta-section">
+  <div class="container">
+    <h2 class="cta-title">Ready to Protect Your Crops?</h2>
+    <p class="cta-sub">Join PlantDoc AI — free registration, instant disease detection, 95.74% accuracy.</p>
+    <div class="cta-actions">
+      <a href="{{ url_for('farmer_register') }}" class="btn-white">
+        <i class="bi bi-person-plus-fill"></i> Register as Farmer — Free
+      </a>
+      <a href="{{ url_for('farmer_login') }}" class="btn-ghost-white">
+        <i class="bi bi-box-arrow-in-right"></i> Sign In
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════ -->
+<footer class="lp-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem;">
+          <div style="width:34px;height:34px;background:linear-gradient(135deg,#2e7d32,#4caf50);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.95rem;"><i class="bi bi-flower2"></i></div>
+          <span class="footer-brand-name">PlantDoc AI</span>
+        </div>
+        <p class="footer-brand-desc">AI-Based Plant Disease Detection System using MobileNetV2 deep learning. Supporting 14 crops and 38 disease classes with 95.74% accuracy.</p>
+      </div>
+      <div>
+        <p class="footer-col-title">Navigation</p>
+        <ul class="footer-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#ai-model">AI Model</a></li>
+          <li><a href="#crops">Supported Crops</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#features">Features</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Account</p>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('farmer_login') }}">Farmer Login</a></li>
+          <li><a href="{{ url_for('admin_login') }}">Admin Login</a></li>
+          <li><a href="{{ url_for('farmer_register') }}">Register</a></li>
+        </ul>
+        <p class="footer-col-title" style="margin-top:1.25rem;">More</p>
+        <ul class="footer-links">
+          <li><a href="#technologies">Technologies</a></li>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#benefits">Benefits</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Tech Stack</p>
+        <ul class="footer-links">
+          <li><a href="#">Python + Flask</a></li>
+          <li><a href="#">TensorFlow / Keras</a></li>
+          <li><a href="#">MobileNetV2</a></li>
+          <li><a href="#">MongoDB</a></li>
+          <li><a href="#">Groq LLaMA AI</a></li>
+          <li><a href="#">Bootstrap 5</a></li>
+          <li><a href="#">PlantVillage Dataset</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 PlantDoc AI — AI-Based Plant Disease Detection System. For educational and research purposes.</p>
+      <button class="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">
+        <i class="bi bi-chevron-up"></i>
+      </button>
+    </div>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+// ── Navbar scroll effect ──
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ── Smooth scroll for nav links ──
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+// ── Crop search ──
+function filterCrops(val) {
+  const v = val.toLowerCase().trim();
+  document.querySelectorAll('.crop-card').forEach(card => {
+    card.style.display = card.dataset.name.includes(v) ? '' : 'none';
+  });
+}
+
+// ── Crop modal ──
+function showCropModal(name, emoji, desc, diseases, hasHealthy) {
+  document.getElementById('modalTitle').textContent = emoji + ' ' + name;
+  let html = `<p style="color:var(--gray-600);font-size:.88rem;line-height:1.7;margin-bottom:1.25rem;">${desc}</p>`;
+
+  html += `<h6 style="font-size:.85rem;font-weight:700;color:var(--gray-900);margin-bottom:.75rem;">
+    <i class="bi bi-bug-fill" style="color:#e65100;margin-right:.4rem;"></i>Supported Disease Classes
+  </h6>`;
+
+  if (diseases.length > 0) {
+    html += `<div style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:1rem;">`;
+    diseases.forEach(d => {
+      html += `<div style="display:flex;align-items:center;gap:.6rem;padding:.5rem .75rem;background:#fff7ed;border-radius:8px;border:1px solid #fed7aa;">
+        <i class="bi bi-exclamation-triangle-fill" style="color:#e65100;font-size:.85rem;flex-shrink:0;"></i>
+        <span style="font-size:.82rem;font-weight:500;color:#374151;">${d}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  } else {
+    html += `<p style="font-size:.82rem;color:var(--gray-500);margin-bottom:1rem;">No disease classes — healthy classification only.</p>`;
+  }
+
+  if (hasHealthy) {
+    html += `<div style="display:flex;align-items:center;gap:.6rem;padding:.5rem .75rem;background:#f0fdf4;border-radius:8px;border:1px solid #bbf7d0;">
+      <i class="bi bi-check-circle-fill" style="color:#15803d;font-size:.85rem;flex-shrink:0;"></i>
+      <span style="font-size:.82rem;font-weight:500;color:#15803d;">${name} — Healthy</span>
+    </div>`;
+  }
+
+  const totalClasses = diseases.length + (hasHealthy ? 1 : 0);
+  html += `<div style="margin-top:1.25rem;padding:.75rem;background:var(--green-50);border-radius:8px;border:1px solid var(--green-200);">
+    <p style="font-size:.78rem;color:var(--green-700);font-weight:600;margin:0;">
+      <i class="bi bi-info-circle me-1"></i>Total: ${totalClasses} class${totalClasses !== 1 ? 'es' : ''} supported for ${name}
+    </p>
+  </div>`;
+
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('cropModal').classList.add('active');
+}
+
+function closeCropModal(e) {
+  if (e.target === document.getElementById('cropModal')) {
+    document.getElementById('cropModal').classList.remove('active');
+  }
+}
+
+// ── Scroll animations ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.feature-card, .benefit-card, .tech-card, .crop-card, .how-step-card, .workflow-step').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity .5s ease, transform .5s ease';
+  observer.observe(el);
+});
+
+// ── Accuracy ring animation ──
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const ring = document.getElementById('accuracyRing');
+    if (ring) {
+      const circumference = 2 * Math.PI * 80;
+      const offset = circumference - (95.74 / 100) * circumference;
+      ring.style.strokeDasharray = circumference;
+      ring.style.strokeDashoffset = offset;
+      ring.style.transition = 'stroke-dashoffset 2s ease';
+    }
+  }, 500);
+});
+</script>
+
+</body>
+</html>

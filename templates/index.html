@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}Home — PlantDoc AI{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ── -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+
+      <div class="col-lg-6">
+        <span class="badge bg-success-subtle text-success fw-semibold px-3 py-2 mb-3 rounded-pill">
+          <i class="bi bi-cpu me-1"></i>AI-Powered Detection
+        </span>
+        <h1 class="hero-title">Detect Plant Diseases <span class="text-gradient">Instantly</span></h1>
+        <p class="hero-subtitle">
+          Upload a photo of any plant leaf and our deep learning model will identify
+          potential diseases and provide actionable treatment recommendations — in seconds.
+        </p>
+        <div class="d-flex gap-3 flex-wrap">
+          <div class="stat-chip"><i class="bi bi-layers me-1"></i>38 Disease Classes</div>
+          <div class="stat-chip"><i class="bi bi-lightning me-1"></i>Fast Inference</div>
+          <div class="stat-chip"><i class="bi bi-shield-check me-1"></i>MobileNetV2</div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="upload-card">
+          {% if not model_ready %}
+          <div class="alert alert-warning rounded-3 mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Model not ready.</strong> TensorFlow requires <strong>Python 3.11</strong>.
+            See the <a href="#" class="alert-link">README</a> for setup instructions.
+          </div>
+          {% endif %}
+
+          <form id="uploadForm" action="{{ url_for('predict') }}" method="POST"
+                enctype="multipart/form-data">
+
+            <!-- Drop zone -->
+            <div class="drop-zone" id="dropZone">
+              <div class="drop-zone-content" id="dropContent">
+                <div class="drop-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+                <p class="drop-text">Drag &amp; drop a leaf image here</p>
+                <p class="drop-subtext">or click to browse</p>
+                <span class="badge bg-secondary mt-1">PNG · JPG · JPEG · WEBP</span>
+              </div>
+              <!-- Preview -->
+              <div class="drop-preview d-none" id="dropPreview">
+                <img id="previewImg" src="#" alt="Preview" class="preview-image" />
+                <div class="preview-overlay">
+                  <i class="bi bi-arrow-repeat me-1"></i>Change image
+                </div>
+              </div>
+              <input type="file" name="file" id="fileInput" accept=".png,.jpg,.jpeg,.webp"
+                     class="drop-input" required />
+            </div>
+
+            <p class="text-muted small text-center mt-2 mb-3">
+              <i class="bi bi-info-circle me-1"></i>Max file size: 10 MB
+            </p>
+
+            <!-- Photo tips -->
+            <div class="photo-tips">
+              <p class="photo-tips-title"><i class="bi bi-camera me-2"></i>For best results:</p>
+              <div class="tips-grid">
+                <div class="tip-item tip-good">
+                  <i class="bi bi-check-circle-fill"></i>
+                  <span>Single leaf, close-up</span>
+                </div>
+                <div class="tip-item tip-good">
+                  <i class="bi bi-check-circle-fill"></i>
+                  <span>Leaf fills the frame</span>
+                </div>
+                <div class="tip-item tip-good">
+                  <i class="bi bi-check-circle-fill"></i>
+                  <span>Good lighting</span>
+                </div>
+                <div class="tip-item tip-good">
+                  <i class="bi bi-check-circle-fill"></i>
+                  <span>Clear, sharp focus</span>
+                </div>
+                <div class="tip-item tip-bad">
+                  <i class="bi bi-x-circle-fill"></i>
+                  <span>Whole plant / far away</span>
+                </div>
+                <div class="tip-item tip-bad">
+                  <i class="bi bi-x-circle-fill"></i>
+                  <span>Blurry or dark image</span>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-predict w-100" id="submitBtn"
+                    {% if not model_ready %}disabled{% endif %}>
+              <span id="btnText">
+                <i class="bi bi-search me-2"></i>Analyse Leaf
+              </span>
+              <span id="btnSpinner" class="d-none">
+                <span class="spinner-border spinner-border-sm me-2"></span>Analysing…
+              </span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── How it works ── -->
+<section class="section-light py-5">
+  <div class="container">
+    <h2 class="section-title text-center mb-5">How It Works</h2>
+    <div class="row g-4 justify-content-center">
+      {% set steps = [
+        ('1', 'bi-upload', 'Upload Image', 'Take a clear photo of the affected leaf and upload it through the form above.'),
+        ('2', 'bi-cpu',    'AI Analysis',  'Our MobileNetV2 model analyses colour patterns, textures, and lesion shapes.'),
+        ('3', 'bi-clipboard2-check', 'Get Results', 'Receive an instant diagnosis with confidence score and treatment recommendations.')
+      ] %}
+      {% for num, icon, title, desc in steps %}
+      <div class="col-md-4">
+        <div class="step-card text-center">
+          <div class="step-number">{{ num }}</div>
+          <div class="step-icon"><i class="bi {{ icon }}"></i></div>
+          <h5 class="fw-semibold mt-3 mb-2">{{ title }}</h5>
+          <p class="text-muted small mb-0">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Supported Plants ── -->
+<section class="py-5">
+  <div class="container">
+    <h2 class="section-title text-center mb-2">Supported Crops</h2>
+    <p class="text-center text-muted mb-4 small">38 disease classes across 14 crop types</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      {% set plants = ['🍎 Apple','🫐 Blueberry','🍒 Cherry','🌽 Corn','🍇 Grape',
+                       '🍊 Orange','🍑 Peach','🫑 Bell Pepper','🥔 Potato',
+                       '🫐 Raspberry','🫘 Soybean','🎃 Squash','🍓 Strawberry','🍅 Tomato'] %}
+      {% for p in plants %}
+        <span class="plant-badge">{{ p }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const dropZone   = document.getElementById('dropZone');
+const fileInput  = document.getElementById('fileInput');
+const dropContent= document.getElementById('dropContent');
+const dropPreview= document.getElementById('dropPreview');
+const previewImg = document.getElementById('previewImg');
+const submitBtn  = document.getElementById('submitBtn');
+const btnText    = document.getElementById('btnText');
+const btnSpinner = document.getElementById('btnSpinner');
+const uploadForm = document.getElementById('uploadForm');
+
+// Click to open file dialog
+dropZone.addEventListener('click', () => fileInput.click());
+
+// Drag over styling
+dropZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  dropZone.classList.add('drag-over');
+});
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) handleFile(file);
+});
+
+// File input change
+fileInput.addEventListener('change', () => {
+  if (fileInput.files[0]) handleFile(fileInput.files[0]);
+});
+
+function handleFile(file) {
+  const allowed = ['image/png','image/jpeg','image/webp'];
+  if (!allowed.includes(file.type)) {
+    alert('Please select a PNG, JPG, JPEG, or WEBP image.');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = e => {
+    previewImg.src = e.target.result;
+    dropContent.classList.add('d-none');
+    dropPreview.classList.remove('d-none');
+  };
+  reader.readAsDataURL(file);
+
+  // Transfer dropped file to input
+  const dt = new DataTransfer();
+  dt.items.add(file);
+  fileInput.files = dt.files;
+}
+
+// Show spinner on submit
+uploadForm.addEventListener('submit', () => {
+  btnText.classList.add('d-none');
+  btnSpinner.classList.remove('d-none');
+  submitBtn.disabled = true;
+});
+</script>
+{% endblock %}

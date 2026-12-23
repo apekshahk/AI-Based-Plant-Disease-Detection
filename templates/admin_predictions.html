@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}All Predictions — PlantDoc AI{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+
+  <aside class="sidebar sidebar-admin">
+    <div class="sidebar-brand"><i class="bi bi-flower2"></i><span>PlantDoc AI</span></div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      <a href="{{ url_for('admin_farmers') }}" class="sidebar-link"><i class="bi bi-people-fill"></i> Manage Users</a>
+      <a href="{{ url_for('admin_predictions') }}" class="sidebar-link active"><i class="bi bi-clock-history"></i> All Predictions</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar admin-avatar"><i class="bi bi-shield-lock-fill"></i></div>
+        <div>
+          <p class="sidebar-name">{{ session.full_name }}</p>
+          <p class="sidebar-role">Administrator</p>
+        </div>
+      </div>
+      <a href="{{ url_for('farmer_logout') }}" class="sidebar-logout"><i class="bi bi-box-arrow-left me-1"></i>Logout</a>
+    </div>
+  </aside>
+
+  <main class="dashboard-main">
+    <div class="dash-topbar">
+      <div>
+        <h4 class="dash-title">All Predictions</h4>
+        <p class="dash-subtitle">{{ predictions|length }} total records</p>
+      </div>
+      {% if predictions %}
+      <form action="{{ url_for('clear') }}" method="POST"
+            onsubmit="return confirm('Clear all prediction history?')">
+        <button type="submit" class="btn btn-outline-danger btn-sm">
+          <i class="bi bi-trash3 me-1"></i>Clear All
+        </button>
+      </form>
+      {% endif %}
+    </div>
+
+    <div class="dash-content">
+      {% if predictions %}
+      <div class="row g-4">
+        {% for p in predictions %}
+        <div class="col-sm-6 col-xl-4">
+          <div class="history-card">
+            <div class="history-thumb-wrapper">
+              <img src="{{ url_for('static', filename='uploads/' ~ p.filename) }}"
+                   alt="{{ p.disease_name }}" class="history-thumb"
+                   onerror="this.src='https://placehold.co/400x250/e8f5e9/2e7d32?text=No+Image'" />
+              <span class="history-badge {% if 'healthy' in p.disease_name.lower() %}badge-healthy{% else %}badge-disease{% endif %}">
+                {% if 'healthy' in p.disease_name.lower() %}<i class="bi bi-check-circle-fill me-1"></i>Healthy
+                {% else %}<i class="bi bi-exclamation-triangle-fill me-1"></i>Disease{% endif %}
+              </span>
+            </div>
+            <div class="history-body">
+              <h6 class="history-title">{{ p.disease_name }}</h6>
+              <div class="d-flex justify-content-between mb-1">
+                <span class="small text-muted">Confidence</span>
+                <span class="small fw-semibold">{{ p.confidence|round(1) }}%</span>
+              </div>
+              <div class="progress mb-2" style="height:5px;">
+                <div class="progress-bar {% if p.confidence >= 80 %}bg-success{% elif p.confidence >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                     style="width:{{ p.confidence|round(0) }}%"></div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="small text-muted">{{ p.timestamp }}</span>
+                <form action="{{ url_for('delete', prediction_id=p.id) }}" method="POST"
+                      onsubmit="return confirm('Delete this record?')">
+                  <button type="submit" class="btn btn-link btn-sm text-danger p-0">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state text-center py-5">
+        <div class="empty-icon mb-3"><i class="bi bi-inbox"></i></div>
+        <h5 class="fw-semibold">No predictions yet</h5>
+        <p class="text-muted">Predictions made by farmers will appear here.</p>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+
+

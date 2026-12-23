@@ -1,0 +1,108 @@
+{% extends "admin_base.html" %}
+{% block title %}Manage Farmers — PlantDoc Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h3 class="page-title">Manage Farmers</h3>
+    <p class="page-subtitle">{{ farmers|length }} farmer account{{ 's' if farmers|length != 1 }}</p>
+  </div>
+</div>
+
+<!-- Search bar -->
+<div class="admin-card mb-4">
+  <div class="admin-card-body">
+    <form action="{{ url_for('admin_farmers') }}" method="GET" class="d-flex gap-3">
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" name="search" class="form-control"
+               placeholder="Search by name or username…"
+               value="{{ search or '' }}"/>
+      </div>
+      <button type="submit" class="btn btn-primary px-4">Search</button>
+      {% if search %}
+        <a href="{{ url_for('admin_farmers') }}" class="btn btn-outline-secondary">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<!-- Farmers table -->
+<div class="admin-card">
+  <div class="admin-card-body p-0">
+    {% if farmers %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">#</th>
+            <th>Farmer</th>
+            <th>Username</th>
+            <th>Status</th>
+            <th>Registered</th>
+            <th>Detections</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in farmers %}
+          <tr>
+            <td class="ps-4 text-muted small">{{ loop.index }}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="farmer-avatar-sm">{{ f.full_name[0]|upper }}</div>
+                <span class="fw-semibold">{{ f.full_name }}</span>
+              </div>
+            </td>
+            <td><code>{{ f.username }}</code></td>
+            <td>
+              {% if f.get('is_active', True) %}
+                <span class="badge bg-success">Active</span>
+              {% else %}
+                <span class="badge bg-secondary">Disabled</span>
+              {% endif %}
+            </td>
+            <td class="small text-muted">{{ f.created_at[:10] if f.created_at else '—' }}</td>
+            <td>
+              <span class="badge bg-primary-subtle text-primary">
+                {{ detection_counts.get(f.id, 0) }}
+              </span>
+            </td>
+            <td class="text-center">
+              <div class="d-flex justify-content-center gap-2">
+                <!-- View uploads -->
+                <a href="{{ url_for('admin_view_farmer', farmer_id=f.id) }}"
+                   class="btn btn-sm btn-outline-primary" title="View Uploads">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <!-- Toggle status -->
+                <form action="{{ url_for('admin_toggle_farmer', farmer_id=f.id) }}" method="POST">
+                  <button type="submit"
+                          class="btn btn-sm {% if f.get('is_active', True) %}btn-outline-warning{% else %}btn-outline-success{% endif %}"
+                          title="{% if f.get('is_active', True) %}Disable{% else %}Enable{% endif %}">
+                    <i class="bi {% if f.get('is_active', True) %}bi-pause-circle{% else %}bi-play-circle{% endif %}"></i>
+                  </button>
+                </form>
+                <!-- Delete -->
+                <form action="{{ url_for('admin_delete_farmer', farmer_id=f.id) }}" method="POST"
+                      onsubmit="return confirm('Delete farmer {{ f.username }}? This will also delete their detection records.')">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="bi bi-people fs-1 d-block mb-3 opacity-25"></i>
+        <p>No farmers found{% if search %} for "{{ search }}"{% endif %}.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

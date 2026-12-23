@@ -1,0 +1,83 @@
+{% extends "admin_base.html" %}
+{% block title %}Detection Records — PlantDoc Admin{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <h3 class="page-title">Disease Detection Records</h3>
+    <p class="page-subtitle">{{ predictions|length }} total records</p>
+  </div>
+  {% if predictions %}
+  <form action="{{ url_for('admin_clear_records') }}" method="POST"
+        onsubmit="return confirm('Clear ALL detection records? This cannot be undone.')">
+    <button type="submit" class="btn btn-outline-danger btn-sm">
+      <i class="bi bi-trash3 me-1"></i>Clear All Records
+    </button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="admin-card">
+  <div class="admin-card-body p-0">
+    {% if predictions %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">Image</th>
+            <th>Farmer</th>
+            <th>Plant</th>
+            <th>Predicted Disease</th>
+            <th>Confidence</th>
+            <th>Date &amp; Time</th>
+            <th class="text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in predictions %}
+          <tr>
+            <td class="ps-4">
+              <img src="{{ url_for('static', filename='uploads/' ~ p.filename) }}"
+                   width="60" height="45" class="rounded"
+                   style="object-fit:cover;"
+                   onerror="this.src='https://placehold.co/60x45/e8f5e9/2e7d32?text=🌿'"/>
+            </td>
+            <td class="fw-semibold small">{{ p.farmer_name or '—' }}</td>
+            <td class="small">{{ p.plant_name or '—' }}</td>
+            <td>
+              <span class="badge {% if 'healthy' in p.disease_name.lower() %}bg-success{% elif 'not' in p.disease_name.lower() %}bg-secondary{% else %}bg-warning text-dark{% endif %} text-wrap" style="max-width:200px;">
+                {{ p.disease_name }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" style="height:6px;min-width:60px;">
+                  <div class="progress-bar {% if p.confidence >= 80 %}bg-success{% elif p.confidence >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                       style="width:{{ p.confidence|round(0) }}%"></div>
+                </div>
+                <span class="small fw-semibold" style="min-width:38px;">{{ p.confidence|round(1) }}%</span>
+              </div>
+            </td>
+            <td class="small text-muted">{{ p.timestamp }}</td>
+            <td class="text-center">
+              <form action="{{ url_for('admin_delete_record', prediction_id=p.id) }}" method="POST"
+                    onsubmit="return confirm('Delete this record?')">
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="bi bi-camera fs-1 d-block mb-3 opacity-25"></i>
+        <p>No detection records yet.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

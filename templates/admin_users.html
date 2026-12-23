@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Manage Users — PlantDoc AI{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+
+  <!-- Sidebar -->
+  <aside class="sidebar sidebar-admin">
+    <div class="sidebar-brand">
+      <i class="bi bi-flower2"></i>
+      <span>PlantDoc AI</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a href="{{ url_for('admin_farmers') }}" class="sidebar-link active">
+        <i class="bi bi-people-fill"></i> Manage Users
+      </a>
+      <a href="{{ url_for('admin_predictions') }}" class="sidebar-link">
+        <i class="bi bi-clock-history"></i> All Predictions
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar admin-avatar"><i class="bi bi-shield-lock-fill"></i></div>
+        <div>
+          <p class="sidebar-name">{{ session.full_name }}</p>
+          <p class="sidebar-role">Administrator</p>
+        </div>
+      </div>
+      <a href="{{ url_for('farmer_logout') }}" class="sidebar-logout">
+        <i class="bi bi-box-arrow-left me-1"></i>Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="dashboard-main">
+    <div class="dash-topbar">
+      <div>
+        <h4 class="dash-title">Manage Users</h4>
+        <p class="dash-subtitle">Add, view and delete farmer accounts</p>
+      </div>
+    </div>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show mx-4 mt-3">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="dash-content">
+      <div class="row g-4">
+
+        <!-- Add user form -->
+        <div class="col-lg-4">
+          <div class="dash-card">
+            <h5 class="dash-card-title">
+              <i class="bi bi-person-plus me-2 text-success"></i>Add New User
+            </h5>
+            <form action="{{ url_for('admin_farmers') }}" method="POST">
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Full Name</label>
+                <input type="text" name="full_name" class="form-control"
+                       placeholder="e.g. Ravi Kumar" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Username</label>
+                <input type="text" name="username" class="form-control"
+                       placeholder="e.g. ravi123" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Password</label>
+                <input type="password" name="password" class="form-control"
+                       placeholder="Min 6 characters" required minlength="6" />
+              </div>
+              <div class="mb-4">
+                <label class="form-label small fw-semibold">Role</label>
+                <select name="role" class="form-select">
+                  <option value="farmer">Farmer</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-predict w-100">
+                <i class="bi bi-person-plus me-2"></i>Create User
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Users table -->
+        <div class="col-lg-8">
+          <div class="dash-card">
+            <h5 class="dash-card-title">
+              <i class="bi bi-people me-2 text-primary"></i>All Users ({{ users|length }})
+            </h5>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Created</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for u in users %}
+                  <tr>
+                    <td class="text-muted small">{{ u.id }}</td>
+                    <td class="fw-semibold">{{ u.full_name }}</td>
+                    <td><code>{{ u.username }}</code></td>
+                    <td>
+                      <span class="badge {% if u.role == 'admin' %}bg-danger{% else %}bg-success{% endif %}">
+                        {{ u.role|capitalize }}
+                      </span>
+                    </td>
+                    <td class="small text-muted">{{ u.created_at[:10] }}</td>
+                    <td>
+                      {% if u.username != 'admin' %}
+                      <form action="{{ url_for('admin_delete_farmer', farmer_id=u.id) }}" method="POST"
+                            onsubmit="return confirm('Delete user {{ u.username }}?')">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                          <i class="bi bi-trash3"></i>
+                        </button>
+                      </form>
+                      {% else %}
+                      <span class="text-muted small">Protected</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+
+
+
+

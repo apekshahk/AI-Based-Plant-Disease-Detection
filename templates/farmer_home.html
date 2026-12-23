@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}Farmer Dashboard — PlantDoc AI{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+
+  <!-- Sidebar -->
+  <aside class="sidebar sidebar-farmer">
+    <div class="sidebar-brand">
+      <i class="bi bi-flower2"></i>
+      <span>PlantDoc AI</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('farmer_home') }}"
+         class="sidebar-link {% if request.endpoint == 'farmer_home' %}active{% endif %}">
+        <i class="bi bi-house-door-fill"></i> Home
+      </a>
+      <a href="{{ url_for('predict_page') }}"
+         class="sidebar-link {% if request.endpoint == 'predict_page' %}active{% endif %}">
+        <i class="bi bi-camera-fill"></i> Detect Disease
+      </a>
+      <a href="{{ url_for('farmer_history') }}"
+         class="sidebar-link {% if request.endpoint == 'farmer_history' %}active{% endif %}">
+        <i class="bi bi-clock-history"></i> My History
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar farmer-avatar">
+          <i class="bi bi-person-fill"></i>
+        </div>
+        <div>
+          <p class="sidebar-name">{{ session.full_name }}</p>
+          <p class="sidebar-role">Farmer</p>
+        </div>
+      </div>
+      <a href="{{ url_for('farmer_logout') }}" class="sidebar-logout">
+        <i class="bi bi-box-arrow-left me-1"></i>Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="dashboard-main">
+
+    <!-- Top bar -->
+    <div class="dash-topbar">
+      <div>
+        <h4 class="dash-title">Welcome, {{ session.full_name }} 👋</h4>
+        <p class="dash-subtitle">Upload a leaf image to detect plant diseases instantly</p>
+      </div>
+      <a href="{{ url_for('predict_page') }}" class="btn btn-predict btn-sm">
+        <i class="bi bi-camera me-1"></i>Analyse Leaf
+      </a>
+    </div>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show mx-4 mt-3" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="dash-content">
+
+      <!-- Quick stats -->
+      <div class="row g-4 mb-4">
+        <div class="col-sm-4">
+          <div class="stat-card stat-green">
+            <div class="stat-icon"><i class="bi bi-camera-fill"></i></div>
+            <div>
+              <p class="stat-label">My Predictions</p>
+              <h3 class="stat-value">{{ my_predictions|length }}</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="stat-card stat-orange">
+            <div class="stat-icon"><i class="bi bi-bug-fill"></i></div>
+            <div>
+              <p class="stat-label">Diseases Found</p>
+              <h3 class="stat-value">{{ disease_count }}</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="stat-card stat-blue">
+            <div class="stat-icon"><i class="bi bi-heart-pulse-fill"></i></div>
+            <div>
+              <p class="stat-label">Healthy Leaves</p>
+              <h3 class="stat-value">{{ healthy_count }}</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- How it works + Detect button -->
+      <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+          <div class="dash-card">
+            <h5 class="dash-card-title">
+              <i class="bi bi-info-circle me-2 text-primary"></i>How Our System Works
+            </h5>
+            <div class="how-it-works">
+
+              <div class="how-step">
+                <div class="how-step-icon" style="background:#e0f2fe;color:#0369a1;">
+                  <i class="bi bi-camera-fill"></i>
+                </div>
+                <div class="how-step-line"></div>
+                <div class="how-step-body">
+                  <h6 class="how-step-title">Step 1 — Upload Leaf Image</h6>
+                  <p class="how-step-desc">Take a close-up photo of the plant leaf and upload it. Supported formats: JPG, PNG, WEBP.</p>
+                </div>
+              </div>
+
+              <div class="how-step">
+                <div class="how-step-icon" style="background:#fef9c3;color:#a16207;">
+                  <i class="bi bi-cpu-fill"></i>
+                </div>
+                <div class="how-step-line"></div>
+                <div class="how-step-body">
+                  <h6 class="how-step-title">Step 2 — AI Analysis</h6>
+                  <p class="how-step-desc">Our MobileNetV2 deep learning model analyses the leaf image, detecting colour patterns, textures, and lesion shapes across 38 disease classes.</p>
+                </div>
+              </div>
+
+              <div class="how-step">
+                <div class="how-step-icon" style="background:#dcfce7;color:#15803d;">
+                  <i class="bi bi-clipboard2-check-fill"></i>
+                </div>
+                <div class="how-step-line last"></div>
+                <div class="how-step-body">
+                  <h6 class="how-step-title">Step 3 — Get Results</h6>
+                  <p class="how-step-desc">Receive an instant diagnosis with confidence score, disease description, and actionable prevention and treatment recommendations.</p>
+                </div>
+              </div>
+
+            </div>
+
+            <a href="{{ url_for('predict_page') }}" class="btn btn-predict w-100 mt-2">
+              <i class="bi bi-camera me-2"></i>Start Disease Detection
+            </a>
+          </div>
+        </div>
+
+        <!-- Tips -->
+        <div class="col-lg-5">
+          <div class="dash-card h-100">
+            <h5 class="dash-card-title">
+              <i class="bi bi-lightbulb me-2 text-warning"></i>Photo Tips
+            </h5>
+            <ul class="tips-list mb-3">
+              <li><i class="bi bi-check-circle-fill text-success"></i> Single leaf, close-up shot</li>
+              <li><i class="bi bi-check-circle-fill text-success"></i> Leaf fills most of the frame</li>
+              <li><i class="bi bi-check-circle-fill text-success"></i> Good natural lighting</li>
+              <li><i class="bi bi-check-circle-fill text-success"></i> Clear, sharp focus</li>
+              <li><i class="bi bi-x-circle-fill text-danger"></i> Avoid whole plant shots</li>
+              <li><i class="bi bi-x-circle-fill text-danger"></i> Avoid dark or blurry images</li>
+            </ul>
+            <hr/>
+            <p class="small text-muted mb-1"><strong>Supported crops:</strong></p>
+            <p class="small text-muted mb-3">Apple, Corn, Grape, Tomato, Potato, Pepper, Strawberry, and 7 more.</p>
+            <div class="p-3 rounded-3" style="background:#f0fdf4;border:1px solid #bbf7d0;">
+              <p class="small fw-semibold text-success mb-1">
+                <i class="bi bi-cpu me-1"></i>Model Performance
+              </p>
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="text-muted">Accuracy</span>
+                <span class="fw-semibold text-success">95.74%</span>
+              </div>
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="text-muted">Architecture</span>
+                <span class="fw-semibold">MobileNetV2</span>
+              </div>
+              <div class="d-flex justify-content-between small">
+                <span class="text-muted">Disease Classes</span>
+                <span class="fw-semibold">38</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent predictions -->
+      <div class="dash-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="dash-card-title mb-0">
+            <i class="bi bi-clock-history me-2 text-primary"></i>Recent Predictions
+          </h5>
+          <a href="{{ url_for('farmer_history') }}" class="btn btn-outline-secondary btn-sm">
+            View All
+          </a>
+        </div>
+
+        {% if my_predictions %}
+        <div class="row g-3">
+          {% for p in my_predictions[:4] %}
+          <div class="col-sm-6 col-xl-3">
+            <div class="history-card">
+              <div class="history-thumb-wrapper">
+                <img src="{{ url_for('static', filename='uploads/' ~ p.filename) }}"
+                     alt="{{ p.disease_name }}" class="history-thumb"
+                     onerror="this.src='https://placehold.co/300x200/e8f5e9/2e7d32?text=No+Image'" />
+                <span class="history-badge {% if 'healthy' in p.disease_name.lower() %}badge-healthy{% else %}badge-disease{% endif %}">
+                  {% if 'healthy' in p.disease_name.lower() %}
+                    <i class="bi bi-check-circle-fill me-1"></i>Healthy
+                  {% else %}
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>Disease
+                  {% endif %}
+                </span>
+              </div>
+              <div class="history-body">
+                <h6 class="history-title">{{ p.disease_name }}</h6>
+                <div class="progress mb-1" style="height:4px;">
+                  <div class="progress-bar {% if p.confidence >= 80 %}bg-success{% elif p.confidence >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                       style="width:{{ p.confidence|round(0) }}%"></div>
+                </div>
+                <p class="small text-muted mb-0">{{ p.confidence|round(1) }}% — {{ p.timestamp[5:16] }}</p>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+          <div class="empty-state text-center py-4">
+            <div class="empty-icon mb-2"><i class="bi bi-inbox"></i></div>
+            <p class="text-muted mb-3">No predictions yet. Upload your first leaf image!</p>
+            <a href="{{ url_for('predict_page') }}" class="btn btn-predict btn-sm">
+              <i class="bi bi-camera me-1"></i>Analyse Now
+            </a>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}{% endblock %}
+

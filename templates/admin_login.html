@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Login — PlantDoc AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body class="login-body">
+<div class="login-wrapper">
+
+  <!-- Left panel -->
+  <div class="login-left d-none d-lg-flex" style="background: linear-gradient(145deg,#1a237e 0%,#283593 60%,#3949ab 100%);">
+    <div class="login-left-content">
+      <div class="login-brand mb-4">
+        <i class="bi bi-shield-lock-fill" style="color:#90caf9;"></i>
+        <span>PlantDoc Admin</span>
+      </div>
+      <h1 class="login-tagline">Administrator Control Panel</h1>
+      <p class="login-sub">
+        Manage farmers, monitor disease detections, view analytics,
+        and maintain the PlantDoc AI system from one place.
+      </p>
+      <div class="login-features">
+        <div class="login-feat"><i class="bi bi-people-fill" style="color:#90caf9;"></i> Manage Farmer Accounts</div>
+        <div class="login-feat"><i class="bi bi-bar-chart-fill" style="color:#90caf9;"></i> Disease Statistics & Charts</div>
+        <div class="login-feat"><i class="bi bi-camera-fill" style="color:#90caf9;"></i> All Detection Records</div>
+        <div class="login-feat"><i class="bi bi-database-fill" style="color:#90caf9;"></i> Manage Disease Information</div>
+      </div>
+      <div class="mt-4 p-3 rounded-3" style="background:rgba(255,255,255,0.1);">
+        <p class="mb-1 small fw-semibold" style="color:#90caf9;">Admin Credentials</p>
+        <p class="mb-0 small" style="color:rgba(255,255,255,0.8);">Username: <code style="color:#90caf9;">admin</code></p>
+        <p class="mb-0 small" style="color:rgba(255,255,255,0.8);">Password: <code style="color:#90caf9;">admin123</code></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="login-right">
+    <div class="login-card">
+      <div class="d-flex align-items-center gap-2 mb-4">
+        <div style="width:42px;height:42px;background:#1a237e;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+          <i class="bi bi-shield-lock-fill text-white fs-5"></i>
+        </div>
+        <div>
+          <h2 class="login-title mb-0" style="font-size:1.4rem;">Admin Login</h2>
+          <p class="mb-0" style="font-size:.78rem;color:#6b7280;">PlantDoc AI — Administrator Access</p>
+        </div>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show py-2">
+            <i class="bi bi-exclamation-triangle me-2"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}{% endif %}
+      {% endwith %}
+
+      <form action="{{ url_for('admin_login') }}" method="POST">
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Admin Username</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-person-lock"></i></span>
+            <input type="text" name="email" class="form-control"
+                   placeholder="admin"
+                   value="{{ email or '' }}" required autofocus/>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold small">Password</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input type="password" name="password" id="pwdInput"
+                   class="form-control" placeholder="Enter admin password" required/>
+            <button class="input-group-text" type="button" id="togglePwd">
+              <i class="bi bi-eye" id="eyeIcon"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn w-100 mb-3 fw-semibold"
+                style="background:#1a237e;color:#fff;border-radius:8px;padding:.7rem;">
+          <i class="bi bi-shield-lock me-2"></i>Sign In as Admin
+        </button>
+      </form>
+
+      <div class="text-center">
+        <a href="{{ url_for('farmer_login') }}" class="text-muted small">
+          <i class="bi bi-arrow-left me-1"></i>Go to Farmer Login
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById('togglePwd').addEventListener('click',function(){
+    const i=document.getElementById('pwdInput'),e=document.getElementById('eyeIcon');
+    i.type=i.type==='password'?'text':'password';
+    e.className=i.type==='password'?'bi bi-eye':'bi bi-eye-slash';
+  });
+</script>
+</body>
+</html>

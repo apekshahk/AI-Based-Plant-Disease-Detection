@@ -1,0 +1,131 @@
+{% extends "admin_base.html" %}
+{% block title %}Disease Statistics — PlantDoc Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h3 class="page-title">Disease Statistics</h3>
+    <p class="page-subtitle">Analytics based on {{ total }} total detections</p>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Disease distribution pie chart -->
+  <div class="col-lg-6">
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h5 class="admin-card-title"><i class="bi bi-pie-chart-fill me-2"></i>Disease Distribution</h5>
+      </div>
+      <div class="admin-card-body">
+        <canvas id="pieChart" height="260"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top diseases bar chart -->
+  <div class="col-lg-6">
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h5 class="admin-card-title"><i class="bi bi-bar-chart-fill me-2"></i>Top 10 Detected Diseases</h5>
+      </div>
+      <div class="admin-card-body">
+        <canvas id="barChart" height="260"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Plant-wise detections -->
+  <div class="col-lg-6">
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h5 class="admin-card-title"><i class="bi bi-flower2 me-2"></i>Plant-wise Detections</h5>
+      </div>
+      <div class="admin-card-body">
+        {% if plant_stats %}
+          {% for p in plant_stats %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="small fw-semibold">{{ p.plant_name or 'Unknown' }}</span>
+              <span class="small text-muted">{{ p.count }}</span>
+            </div>
+            <div class="progress" style="height:8px;">
+              <div class="progress-bar bg-success"
+                   style="width:{{ (p.count / total * 100)|round(0) if total > 0 else 0 }}%"></div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted small text-center py-3">No data yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Disease table -->
+  <div class="col-lg-6">
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h5 class="admin-card-title"><i class="bi bi-table me-2"></i>Disease Detection Count</h5>
+      </div>
+      <div class="admin-card-body p-0">
+        {% if disease_stats %}
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0">
+            <thead class="table-light">
+              <tr><th class="ps-3">Disease</th><th>Count</th><th>%</th></tr>
+            </thead>
+            <tbody>
+              {% for d in disease_stats %}
+              <tr>
+                <td class="ps-3 small">{{ d.disease_name }}</td>
+                <td><span class="badge bg-primary-subtle text-primary">{{ d.count }}</span></td>
+                <td class="small text-muted">
+                  {{ (d.count / total * 100)|round(1) if total > 0 else 0 }}%
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <p class="text-muted small text-center py-3">No data yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const diseaseData = {{ disease_stats | tojson }};
+const labels  = diseaseData.map(d => d.disease_name.length > 25 ? d.disease_name.slice(0,25)+'…' : d.disease_name);
+const counts  = diseaseData.map(d => d.count);
+const colors  = ['#e53935','#8e24aa','#1e88e5','#43a047','#fb8c00','#00acc1','#6d4c41','#546e7a','#f06292','#aed581'];
+
+// Pie
+new Chart(document.getElementById('pieChart'), {
+  type: 'doughnut',
+  data: { labels: labels, datasets: [{ data: counts, backgroundColor: colors, borderWidth: 2 }] },
+  options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } }
+});
+
+// Bar
+new Chart(document.getElementById('barChart'), {
+  type: 'bar',
+  data: {
+    labels: labels,
+    datasets: [{ label: 'Detections', data: counts, backgroundColor: colors, borderRadius: 5 }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+  }
+});
+</script>
+{% endblock %}

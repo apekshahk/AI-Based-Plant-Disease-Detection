@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Plant Disease Detection{% endblock %}</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('root') }}">
+      <i class="bi bi-flower2 fs-4"></i>
+      <span class="fw-700">PlantDoc AI</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto gap-1">
+        {% if session.get('role') == 'admin' %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_dashboard') }}"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_farmers') }}"><i class="bi bi-people me-1"></i>Farmers</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_logout') }}"><i class="bi bi-box-arrow-left me-1"></i>Logout</a></li>
+        {% elif session.get('role') == 'farmer' %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('farmer_home') }}"><i class="bi bi-house-door me-1"></i>Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('predict_page') }}"><i class="bi bi-camera me-1"></i>Detect</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('farmer_history') }}"><i class="bi bi-clock-history me-1"></i>History</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('farmer_logout') }}"><i class="bi bi-box-arrow-left me-1"></i>Logout</a></li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('farmer_login') }}"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Flash messages ── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container mt-3">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          <i class="bi bi-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ── Page content ── -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ── Footer ── -->
+<footer class="footer mt-auto py-4">
+  <div class="container text-center">
+    <p class="mb-1 text-muted small">
+      <i class="bi bi-flower2 me-1 text-success"></i>
+      <strong>PlantDoc AI</strong> — AI-Based Plant Disease Detection
+    </p>
+    <p class="mb-0 text-muted" style="font-size:0.78rem;">
+      Powered by MobileNetV2 &amp; TensorFlow &nbsp;|&nbsp; For educational use only
+    </p>
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- ── AI Chatbot Widget (farmer only) ── -->
+{% if session.get('role') == 'farmer' %}
+<div id="chatWidget">
+
+  <!-- Chat toggle button -->
+  <button id="chatToggleBtn" onclick="toggleChat()" title="AI Plant Assistant">
+    <i class="bi bi-robot" id="chatBtnIcon"></i>
+    <span class="chat-badge" id="chatBadge" style="display:none;">1</span>
+  </button>
+
+  <!-- Chat window -->
+  <div id="chatWindow" style="display:none;">
+    <!-- Header -->
+    <div class="chat-header">
+      <div class="d-flex align-items-center gap-2">
+        <div class="chat-avatar"><i class="bi bi-robot"></i></div>
+        <div>
+          <p class="chat-name mb-0">PlantDoc AI Assistant</p>
+          <p class="chat-status mb-0"><span class="status-dot"></span>Online</p>
+        </div>
+      </div>
+      <button onclick="toggleChat()" class="chat-close-btn">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <!-- Messages -->
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg bot">
+        <div class="chat-msg-bubble">
+          👋 Hi <strong>{{ session.full_name }}</strong>! I'm your PlantDoc AI Assistant.<br/><br/>
+          Ask me anything about plant diseases, prevention tips, or crop care!
+        </div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="chat-input-area">
+      <div class="chat-suggestions" id="chatSuggestions">
+        <button onclick="sendSuggestion('What causes tomato late blight?')">🍅 Tomato blight</button>
+        <button onclick="sendSuggestion('How to prevent potato diseases?')">🥔 Potato disease</button>
+        <button onclick="sendSuggestion('Best fertilizer for healthy crops?')">🌱 Fertilizer tips</button>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Ask about plant diseases…"
+               onkeypress="if(event.key==='Enter') sendMessage()"/>
+        <button onclick="sendMessage()" id="chatSendBtn">
+          <i class="bi bi-send-fill"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+#chatWidget { position:fixed; bottom:24px; right:24px; z-index:9999; font-family:'Inter',sans-serif; }
+
+#chatToggleBtn {
+  width:58px; height:58px;
+  background:linear-gradient(135deg,#2e7d32,#4caf50);
+  color:#fff; border:none; border-radius:50%;
+  font-size:1.4rem; cursor:pointer;
+  box-shadow:0 4px 20px rgba(46,125,50,.45);
+  transition:transform .2s,box-shadow .2s;
+  position:relative;
+}
+#chatToggleBtn:hover { transform:scale(1.08); box-shadow:0 6px 24px rgba(46,125,50,.55); }
+
+.chat-badge {
+  position:absolute; top:-4px; right:-4px;
+  width:18px; height:18px; background:#ef5350;
+  color:#fff; border-radius:50%; font-size:.65rem;
+  font-weight:700; display:flex; align-items:center; justify-content:center;
+}
+
+#chatWindow {
+  position:absolute; bottom:70px; right:0;
+  width:360px; background:#fff;
+  border-radius:16px; overflow:hidden;
+  box-shadow:0 8px 40px rgba(0,0,0,.18);
+  border:1px solid #e5e7eb;
+  display:flex; flex-direction:column;
+}
+
+.chat-header {
+  background:linear-gradient(135deg,#2e7d32,#4caf50);
+  color:#fff; padding:.85rem 1rem;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.chat-avatar {
+  width:36px; height:36px; background:rgba(255,255,255,.2);
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:1rem;
+}
+.chat-name  { font-size:.88rem; font-weight:600; }
+.chat-status { font-size:.7rem; opacity:.85; display:flex; align-items:center; gap:.3rem; }
+.status-dot { width:7px; height:7px; background:#a5d6a7; border-radius:50%; display:inline-block; }
+.chat-close-btn { background:none; border:none; color:#fff; opacity:.8; font-size:.9rem; cursor:pointer; }
+.chat-close-btn:hover { opacity:1; }
+
+.chat-messages {
+  height:280px; overflow-y:auto; padding:.75rem;
+  display:flex; flex-direction:column; gap:.5rem;
+  background:#f9fafb;
+}
+.chat-messages::-webkit-scrollbar { width:4px; }
+.chat-messages::-webkit-scrollbar-thumb { background:#d1d5db; border-radius:4px; }
+
+.chat-msg { display:flex; }
+.chat-msg.bot  { justify-content:flex-start; }
+.chat-msg.user { justify-content:flex-end; }
+
+.chat-msg-bubble {
+  max-width:82%; padding:.6rem .85rem;
+  border-radius:14px; font-size:.82rem; line-height:1.5;
+}
+.chat-msg.bot  .chat-msg-bubble { background:#fff; border:1px solid #e5e7eb; color:#1e293b; border-bottom-left-radius:4px; }
+.chat-msg.user .chat-msg-bubble { background:#2e7d32; color:#fff; border-bottom-right-radius:4px; }
+
+.chat-typing .chat-msg-bubble { color:#6b7280; font-style:italic; }
+
+.chat-suggestions {
+  padding:.5rem .75rem 0;
+  display:flex; gap:.4rem; flex-wrap:wrap;
+}
+.chat-suggestions button {
+  background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d;
+  font-size:.7rem; padding:.25rem .6rem; border-radius:100px;
+  cursor:pointer; white-space:nowrap;
+  transition:background .15s;
+}
+.chat-suggestions button:hover { background:#dcfce7; }
+
+.chat-input-area { padding:.6rem .75rem .75rem; background:#fff; border-top:1px solid #e5e7eb; }
+
+.chat-input-row {
+  display:flex; gap:.5rem; margin-top:.5rem;
+}
+#chatInput {
+  flex:1; border:1px solid #e5e7eb; border-radius:10px;
+  padding:.5rem .75rem; font-size:.82rem; outline:none;
+  font-family:'Inter',sans-serif;
+}
+#chatInput:focus { border-color:#4caf50; }
+#chatSendBtn {
+  width:36px; height:36px; background:#2e7d32; color:#fff;
+  border:none; border-radius:10px; cursor:pointer; font-size:.9rem;
+  display:flex; align-items:center; justify-content:center;
+  transition:background .15s;
+}
+#chatSendBtn:hover { background:#1b5e20; }
+#chatSendBtn:disabled { background:#9ca3af; cursor:not-allowed; }
+
+@media (max-width:420px) {
+  #chatWindow { width:calc(100vw - 32px); right:-8px; }
+}
+</style>
+
+<script>
+let chatHistory = [];
+let isOpen = false;
+
+function toggleChat() {
+  isOpen = !isOpen;
+  const win  = document.getElementById('chatWindow');
+  const icon = document.getElementById('chatBtnIcon');
+  const badge = document.getElementById('chatBadge');
+  win.style.display   = isOpen ? 'flex' : 'none';
+  icon.className      = isOpen ? 'bi bi-x-lg' : 'bi bi-robot';
+  badge.style.display = 'none';
+  if (isOpen) {
+    document.getElementById('chatInput').focus();
+    scrollToBottom();
+  }
+}
+
+function scrollToBottom() {
+  const msgs = document.getElementById('chatMessages');
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function appendMessage(role, text) {
+  const msgs = document.getElementById('chatMessages');
+  const div  = document.createElement('div');
+  div.className = `chat-msg ${role}`;
+  div.innerHTML = `<div class="chat-msg-bubble">${text.replace(/\n/g,'<br/>')}</div>`;
+  msgs.appendChild(div);
+  scrollToBottom();
+  return div;
+}
+
+function showTyping() {
+  return appendMessage('bot chat-typing', '⏳ Thinking…');
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const msg   = input.value.trim();
+  if (!msg) return;
+
+  // Hide suggestions after first message
+  document.getElementById('chatSuggestions').style.display = 'none';
+
+  input.value = '';
+  appendMessage('user', msg);
+
+  const btn     = document.getElementById('chatSendBtn');
+  btn.disabled  = true;
+  const typingEl = showTyping();
+
+  // Add to history
+  chatHistory.push({ role: 'user', content: msg });
+
+  try {
+    const res = await fetch('/api/chat', {
+      method : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body   : JSON.stringify({
+        message: msg,
+        history: chatHistory.slice(-10), // last 10 messages for context
+      }),
+    });
+    const data = await res.json();
+    typingEl.remove();
+    const reply = data.response || data.error || 'Sorry, something went wrong.';
+    appendMessage('bot', reply);
+    chatHistory.push({ role: 'assistant', content: reply });
+  } catch (err) {
+    typingEl.remove();
+    appendMessage('bot', '⚠️ Connection error. Please try again.');
+  }
+
+  btn.disabled = false;
+  input.focus();
+}
+
+function sendSuggestion(text) {
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+</script>
+{% endif %}
+
+{% block scripts %}{% endblock %}
+</body>
+</html>
+
+
